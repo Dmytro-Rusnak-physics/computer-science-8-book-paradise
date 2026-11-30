@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Місія: Книжковий Рай</title>
+<style>
+:root{--green:#556b2f;--light:#8fbc8f;--dark:#2f4f4f;--paper:#f5f5f5;--ink:#24302b}
+*{box-sizing:border-box}body{margin:0;background:#eef1e9;color:var(--ink);font:16px/1.5 Arial,sans-serif}
+header{background:var(--green);color:white;text-align:center;padding:28px 18px}
+header .mark{font-size:42px}h1{margin:4px 0;font-family:Georgia,serif}header p{margin:4px}
+main{max-width:920px;margin:22px auto;padding:0 14px}
+.panel{background:white;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 4px 16px #1c331411}
+h2{color:var(--green);margin-top:0}h3{margin:0 0 8px}
+input[type=text]{padding:12px;border:1px solid #aab5a0;border-radius:9px;width:min(100%,360px);font-size:16px}
+.progress{height:10px;background:#e1e7dc;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--light);transition:.25s}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#53604e;font-size:14px}
+.question{border:1px solid #e0e6db;border-radius:12px;padding:16px;margin:14px 0}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:12px}
+button,.option{border:0;border-radius:10px;padding:12px 15px;background:var(--green);color:white;font-weight:bold;cursor:pointer;font-size:15px}
+.option{background:#edf2e8;color:#273322;border:2px solid transparent;text-align:left}
+.option:hover{border-color:var(--light)}.option.selected{border-color:var(--green);background:#dfead6}
+.option:disabled{opacity:.65;cursor:default}
+.feedback{margin-top:10px;font-weight:bold;min-height:24px}.good{color:#26733d}.bad{color:#a13c32}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button.secondary{background:var(--dark)}button:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;background:#edf2e8;color:var(--green);padding:3px 8px;border-radius:6px;font-family:monospace}
+.result{font-size:22px;color:var(--green);font-weight:bold}
+.small{font-size:13px;color:#697466}
+footer{text-align:center;padding:25px;color:#63705d}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">📚</div>
+  <h1>Місія «Книжковий Рай»</h1>
+  <p>Збери сайт бібліотеки — без переписування всього коду!</p>
+</header>
+<main>
+<section class="panel" id="intro">
+  <h2>Вхід до місії</h2>
+  <p>Ти — веброзробник бібліотеки «Книжковий Рай». Замовник уже підготував макет, а тобі потрібно правильно зібрати структуру HTML і підібрати CSS-властивості.</p>
+  <label for="student"><b>Ім’я та прізвище учня:</b></label><br><br>
+  <input id="student" type="text" placeholder="Наприклад, Іван Петренко" autocomplete="name">
+  <div class="actions"><button id="start">Почати місію</button></div>
+  <p class="small">12 завдань · за кожне завдання — до 1 бала · результат за 12-бальною шкалою.</p>
+</section>
+
+<section class="panel hidden" id="game">
+  <div class="meta"><span id="studentLabel"></span><span id="counter">Завдання 1 із 12</span><span id="score">Балів: 0</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div id="questionArea"></div>
+  <div class="actions">
+    <button id="next" disabled>Наступне завдання →</button>
+    <button class="secondary" id="quit">Завершити</button>
+  </div>
+</section>
+
+<section class="panel hidden" id="finish">
+  <h2>Місію завершено!</h2>
+  <p id="finalName"></p>
+  <p class="result" id="finalScore"></p>
+  <p id="comment"></p>
+  <div class="actions">
+    <button id="copy">Скопіювати результат</button>
+    <button class="secondary" id="restart">Пройти ще раз</button>
+  </div>
+  <p class="small">Результат можна скопіювати та надіслати вчителю. Щоб зберегти його, не закривай сторінку до копіювання.</p>
+</section>
+</main>
+<footer>Інформатика · Проєкт №1 «Створення односторінкового вебсайту»</footer>
+<script>
+const tasks = [
+ {q:"Який тег містить основний вміст сторінки та в цьому проєкті об’єднує головну секцію?",code:"<____ class=\"section-main\">",opts:["main","head","footer","title"],a:0,why:"<main> позначає основний вміст сторінки."},
+ {q:"Який тег потрібен для другої та третьої тематичних частин сайту?",code:"<____ class=\"second-section\">",opts:["img","section","span","button"],a:1,why:"<section> створює тематичний розділ сторінки."},
+ {q:"Підбери клас для заголовка «Книжковий Рай» у першому блоці.",code:'<h1 class="____">Книжковий Рай</h1>',opts:["section-main-title","book-title","footer-title","section-subtitle"],a:0,why:"У завданні для головного заголовка задано клас section-main-title."},
+ {q:"Який тег вставляє зображення логотипу?",code:'<____ class="section-main-logo" src="logo.png" alt="логотип">',opts:["picture","image","img","src"],a:2,why:"Зображення додають тегом <img>."},
+ {q:"У блоці «Про нашу бібліотеку» ім’я засновника потрібно виділити окремим фрагментом тексту. Який тег використати?",code:"ІВАН ІВАНЕНКО — <____ class=\"second-section-name2\">",opts:["div","span","br","h1"],a:1,why:"<span> виділяє частину тексту всередині рядка."},
+ {q:"Скільки карток із книгами потрібно створити в колекції?",code:"Картки з класом third-section-book: ____",opts:["2","3","4","6"],a:2,why:"У проєкті потрібно заповнити 4 картки з інформацією про книги."},
+ {q:"Який клас має зображення кожної книги?",code:'<img src="book1.png" class="____">',opts:["book-img","second-section-img","section-main-logo","footer-text"],a:0,why:"Для обкладинок книг у проєкті передбачено клас book-img."},
+ {q:"Яка CSS-властивість задає зелений фон головної секції?",code:".section-main { ____: #556b2f; }",opts:["color","font-size","background-color","border"],a:2,why:"background-color задає колір фону елемента."},
+ {q:"Як розташувати дочірні елементи головної секції по центру вертикальною колонкою?",code:".section-main { display: flex; flex-direction: ____; align-items: center; }",opts:["row","column","wrap","center"],a:1,why:"flex-direction: column розташовує елементи один під одним."},
+ {q:"Яку властивість потрібно використати, щоб кнопка мала округлені краї?",code:".section-main-button { ____: 25px; }",opts:["border-radius","font-weight","padding","margin"],a:0,why:"border-radius заокруглює кути елемента."},
+ {q:"У формі підписки три поля: ім’я, електронна пошта та телефон. Який тег створює поле введення?",code:'<____ class="form-input" type="text">',opts:["input","label","textarea","form-title"],a:0,why:"<input> створює поле для введення даних."},
+ {q:"Який тег переносить текст на новий рядок між реченнями у футері?",code:"Розсилка.<____>Для запитів...",opts:["hr","br","p","span"],a:1,why:"<br> створює перенесення на новий рядок."}
+];
+let index=0, points=0, attempts=0, chosen=null, name="";
+const $=id=>document.getElementById(id);
+$("start").onclick=()=>{
+ name=$("student").value.trim();
+ if(!name){alert("Спочатку введи ім’я та прізвище.");return}
+ $("intro").classList.add("hidden");$("game").classList.remove("hidden");
+ $("studentLabel").textContent="Учень: "+name;render();
+};
+function render(){
+ const t=tasks[index];attempts=0;chosen=null;$("next").disabled=true;
+ $("counter").textContent=`Завдання ${index+1} із ${tasks.length}`;
+ $("score").textContent=`Балів: ${points}`;$("bar").style.width=(index/tasks.length*100)+"%";
+ $("questionArea").innerHTML="";
+ const box=document.createElement("div");box.className="question";
+ const h=document.createElement("h3");h.textContent=t.q;box.append(h);
+ const code=document.createElement("p");code.className="tag";code.textContent=t.code;box.append(code);
+ const opts=document.createElement("div");opts.className="options";
+ t.opts.forEach((o,i)=>{const b=document.createElement("button");b.className="option";b.textContent=o;b.onclick=()=>answer(i,b,opts,fb);opts.append(b)});
+ box.append(opts);const fb=document.createElement("div");fb.className="feedback";fb.id="feedback";box.append(fb);
+ const hint=document.createElement("p");hint.className="small";hint.textContent="Можна зробити до двох спроб. Після другої спроби відкриється пояснення.";box.append(hint);
+ $("questionArea").append(box);
+}
+function answer(i,btn,opts,fb){
+ if($("next").disabled===false)return;
+ attempts++;const t=tasks[index];
+ if(i===t.a){points++;fb.className="feedback good";fb.textContent="Правильно! +1 бал. "+t.why;[...opts.children].forEach(b=>b.disabled=true);$("next").disabled=false;$("score").textContent=`Балів: ${points}`;}
+ else if(attempts<2){fb.className="feedback bad";fb.textContent="Не зовсім. Спробуй ще раз — це друга спроба.";}
+ else{fb.className="feedback bad";fb.textContent="Спроби використано. Правильна відповідь: "+t.opts[t.a]+". "+t.why;[...opts.children].forEach(b=>b.disabled=true);$("next").disabled=false;}
+}
+$("next").onclick=()=>{index++;if(index<tasks.length)render();else finish()};
+$("quit").onclick=finish;
+function finish(){
+ $("game").classList.add("hidden");$("finish").classList.remove("hidden");
+ const grade=Math.max(1,Math.round(points));$("finalName").textContent="Учень: "+name;
+ $("finalScore").textContent=`Результат: ${points} із 12 балів · оцінка ${grade}/12`;
+ $("comment").textContent=points>=10?"Чудово! Ти впевнено орієнтуєшся в структурі HTML і стилях CSS.":points>=7?"Непогано! Переглянь пояснення до завдань, де були помилки.":"Варто повторити HTML-теги, класи та основні CSS-властивості.";
+ $("bar").style.width="100%";
+}
+$("copy").onclick=()=>{const txt=`Проєкт №1 «Книжковий Рай»\nУчень: ${name}\nРезультат: ${points}/12\nОцінка: ${Math.max(1,Math.round(points))}/12`;navigator.clipboard?.writeText(txt).then(()=>alert("Результат скопійовано!")).catch(()=>alert(txt));};
+$("restart").onclick=()=>{index=0;points=0;$("finish").classList.add("hidden");$("intro").classList.remove("hidden");$("student").value="";};
+</script>
+</body>
+</html>
